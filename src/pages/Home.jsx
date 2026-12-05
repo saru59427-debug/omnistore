@@ -25,7 +25,6 @@ import ProductGrid from '../components/ProductGrid';
  * @param {Function} props.setSelectedCategory - Callback to change category
  * @param {string}   props.searchQuery      - Current search text
  * @param {Function} props.setSearchQuery   - Callback to update search text
- * @param {Function} props.onAddToCart       - Callback to add product to cart
  * @param {Array}    props.categories        - Category list for filter buttons
  */
 function Home({
@@ -37,7 +36,6 @@ function Home({
   setSelectedCategory,
   searchQuery,
   setSearchQuery,
-  onAddToCart,
   categories
 }) {
   /**
@@ -199,7 +197,6 @@ function Home({
         <ProductGrid
           products={filteredProducts}
           activeCategory={selectedCategory}
-          onAddToCart={onAddToCart}
           searchQuery={searchQuery}
           onClearSearch={() => setSearchQuery('')}
           loading={loading}

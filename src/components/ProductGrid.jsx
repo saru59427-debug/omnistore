@@ -9,7 +9,6 @@ import ProductCard from './ProductCard';
  * @param {Object} props
  * @param {Array} props.products - Array of filtered products
  * @param {string} props.activeCategory - Currently selected category
- * @param {Function} props.onAddToCart - Callback when a product is added to cart
  * @param {string} props.searchQuery - Current search query text
  * @param {Function} props.onClearSearch - Callback to reset search query
  * @param {boolean} props.loading - Loading state while fetching products from API
@@ -19,7 +18,6 @@ import ProductCard from './ProductCard';
 function ProductGrid({
   products = [],
   activeCategory = 'All',
-  onAddToCart,
   searchQuery = '',
   onClearSearch,
   loading = false,
@@ -74,7 +72,6 @@ function ProductGrid({
               <ProductCard
                 key={product.id}
                 product={product}
-                onAddToCart={onAddToCart}
               />
             ))}
           </div>

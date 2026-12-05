@@ -1,21 +1,22 @@
 import { Plus, Minus, Trash2 } from 'lucide-react';
+import { useCart } from '../context/CartContext';
 
 /**
  * CartItem Component
  * Renders an individual product item inside the Cart drawer with
- * image, title, unit price, quantity increment/decrement controls,
- * item subtotal, and remove button.
+ * thumbnail image, title, unit price, quantity controls,
+ * item subtotal, and remove button connected directly to CartContext.
  *
  * @param {Object} props
- * @param {Object} props.item - Cart item object { id, title, price, qty, image }
- * @param {Function} props.onIncrease - Callback to increase item quantity by 1
- * @param {Function} props.onDecrease - Callback to decrease item quantity by 1
- * @param {Function} props.onRemove - Callback to remove item from cart
+ * @param {Object} props.item - Cart item object { id, title, price, thumbnail, qty }
  */
-function CartItem({ item, onIncrease, onDecrease, onRemove }) {
+function CartItem({ item }) {
+  const { updateQuantity, removeFromCart } = useCart();
+
   if (!item) return null;
 
-  const { id, title, price, qty, image } = item;
+  const { id, title, price, qty, thumbnail, image } = item;
+  const itemImage = thumbnail || image || '';
   const subtotal = price * qty;
 
   // Format price in Indian Rupees (INR)
@@ -24,7 +25,8 @@ function CartItem({ item, onIncrease, onDecrease, onRemove }) {
 
   const handleImageError = (e) => {
     e.currentTarget.onerror = null;
-    e.currentTarget.src = 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=400&q=80';
+    e.currentTarget.src =
+      'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=400&q=80';
   };
 
   return (
@@ -32,7 +34,7 @@ function CartItem({ item, onIncrease, onDecrease, onRemove }) {
       {/* Product Image Thumbnail */}
       <div className="cart-item-image-wrapper">
         <img
-          src={image}
+          src={itemImage}
           alt={title}
           className="cart-item-image"
           onError={handleImageError}
@@ -48,7 +50,7 @@ function CartItem({ item, onIncrease, onDecrease, onRemove }) {
           <button
             type="button"
             className="cart-item-remove-btn"
-            onClick={() => onRemove(id)}
+            onClick={() => removeFromCart(id)}
             aria-label={`Remove ${title} from cart`}
             title="Remove item"
           >
@@ -68,7 +70,7 @@ function CartItem({ item, onIncrease, onDecrease, onRemove }) {
             <button
               type="button"
               className="qty-btn"
-              onClick={() => onDecrease(id)}
+              onClick={() => updateQuantity(id, qty - 1)}
               aria-label="Decrease quantity by 1"
               title="Decrease quantity"
             >
@@ -80,7 +82,7 @@ function CartItem({ item, onIncrease, onDecrease, onRemove }) {
             <button
               type="button"
               className="qty-btn"
-              onClick={() => onIncrease(id)}
+              onClick={() => updateQuantity(id, qty + 1)}
               aria-label="Increase quantity by 1"
               title="Increase quantity"
             >

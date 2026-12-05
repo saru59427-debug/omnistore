@@ -1,19 +1,20 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShoppingCart, Check, Eye } from 'lucide-react';
+import { useCart } from '../context/CartContext';
 
 /**
  * ProductCard Component
  * Reusable card displaying an individual product's details:
  * image, title, category, formatted INR pricing,
  * properly aligned "Details" button linking to /product/:id,
- * and an interactive "Add to Cart" button.
+ * and an interactive "Add to Cart" button using CartContext.
  *
  * @param {Object} props
  * @param {Object} props.product - The product object data (DummyJSON or custom)
- * @param {Function} props.onAddToCart - Callback triggered when user clicks Add to Cart
  */
-function ProductCard({ product, onAddToCart }) {
+function ProductCard({ product }) {
+  const { addToCart } = useCart();
   const [justAdded, setJustAdded] = useState(false);
 
   if (!product) return null;
@@ -49,11 +50,9 @@ function ProductCard({ product, onAddToCart }) {
   const handleAddToCart = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (onAddToCart) {
-      onAddToCart(product);
-      setJustAdded(true);
-      setTimeout(() => setJustAdded(false), 900);
-    }
+    addToCart(product);
+    setJustAdded(true);
+    setTimeout(() => setJustAdded(false), 900);
   };
 
   return (

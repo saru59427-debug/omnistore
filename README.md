@@ -1,48 +1,72 @@
 # OmniStore – Modern E-Commerce Website
 
-OmniStore is a modern, responsive, component-driven e-commerce frontend built with **React.js**, **React Router DOM**, and **Vite** for the SkillMe Frontend Engineer Virtual Internship.
+OmniStore is a modern, responsive, component-driven e-commerce frontend built with **React.js**, **React Context API**, **React Router DOM**, and **Vite** for the SkillMe Frontend Engineer Virtual Internship.
 
-It features a clean design, live product data fetched from the DummyJSON REST API, client-side routing with individual product detail pages, interactive category filtering, live autocomplete search, a functional shopping cart drawer with quantity management, and formatted pricing.
-
----
-
-## 🚀 Features (Week 1, Week 2 & Week 3)
-
-### 🌐 Real Product Data & REST API Integration (Week 3)
-- **DummyJSON API Integration**: Fetches 30 dynamic products directly from `https://dummyjson.com/products?limit=30` using native `fetch()` and React `useEffect([])`.
-- **Loading & Error Handling**: Displays a loading spinner while fetching, and a friendly error state with a **"Retry Loading"** button if the request fails (checks `response.ok`).
-- **Dynamic Category Filtering**: Dynamically derives categories and item counts from the fetched API catalog.
-
-### 🧭 React Router DOM Client-Side Routing (Week 3)
-- **`/` (Home)**: Complete homepage featuring hero banner, trust indicators, category cards, and responsive product grid.
-- **`/product/:id` (Product Detail)**: Dynamic single-product detail page reading `:id` via `useParams()`, fetching `https://dummyjson.com/products/:id` with image gallery, thumbnails, rating, price, stock status, description, and "Add to Cart" button.
-- **`*` (Custom 404 Not Found)**: Dedicated Not Found page with friendly explanation and one-click "Return to Home" button.
-- **Seamless Navigation**: Zero full-page browser reloads using `<Link>` and `useNavigate()`.
-
-### 🛒 Functional Shopping Cart (Week 2 & Week 3)
-- **Add to Cart Anywhere**: Works seamlessly both from home product cards and individual product detail pages.
-- **Smart Duplicate Handling**: Adding the same product increases quantity (`qty`) immutably instead of creating duplicate rows.
-- **Slide-In Cart Drawer**: Sliding drawer panel accessible from the header shopping cart button with dynamic badge counter.
-- **Quantity Controls**: Inline `(+)` and `(-)` controls with automatic item removal on zero.
-- **Subtotal & Total Calculation**: Dynamically calculated on every render using JavaScript `reduce()` (not stored in state).
-
-### 🔍 Live Product Search & Autocomplete
-- **Controlled Search Input**: Fast search field in header with live matching products dropdown.
-- **Highlighted Matches**: Yellow `<mark>` highlighting for matching search characters.
-- **One-Click Clear**: Quick `(X)` button to clear search filter.
+It features live product data fetched from the DummyJSON REST API, client-side routing with product detail pages, global shopping cart state with `localStorage` persistence, a validated practice checkout workflow, an order confirmation view, live search with autocomplete, and responsive layouts across desktop, tablet, and mobile.
 
 ---
 
-## 🛠️ Tech Stack
+## 🛠️ Technologies Used
 
-- **Framework**: [React.js](https://react.dev/) (v19 functional components & hooks)
-- **Routing**: [React Router DOM](https://reactrouter.com/) (v7 with `BrowserRouter`, `Routes`, `Route`, `Link`, `useParams`, `useNavigate`)
-- **API**: Native `fetch()` with [DummyJSON REST API](https://dummyjson.com/)
-- **Bundler & Dev Server**: [Vite](https://vite.dev/) (v8)
+- **Frontend Framework**: [React.js](https://react.dev/) (v19 functional components, `useState`, `useEffect`, `createContext`, `useContext`)
+- **Routing**: [React Router DOM](https://reactrouter.com/) (v7 — `BrowserRouter`, `Routes`, `Route`, `Link`, `useParams`, `useNavigate`, `useLocation`)
+- **Build Tool**: [Vite](https://vite.dev/) (v8)
 - **Language**: JavaScript (JSX / ES6+)
-- **State Management**: React `useState` & `useEffect` with immutable array updates (`map`, `filter`, `reduce`)
-- **Styling**: Vanilla CSS3 with Custom Properties (Variables), Flexbox, and CSS Grid
+- **Persistence**: Browser `localStorage` (`omnistore_cart`) & `sessionStorage` (`omnistore_latest_order`)
+- **REST API**: Native `fetch()` with [DummyJSON Products API](https://dummyjson.com/)
+- **Styling**: CSS3 with Custom Properties, Flexbox, and CSS Grid
 - **Icons**: [Lucide React](https://lucide.dev/)
+
+---
+
+## 🚀 Features Implemented (Weeks 1–4)
+
+### Week 1 – Core Storefront & Responsive Design
+- Sticky header, hero banner, trust features strip, category showcase, promotional banner, and footer.
+- Responsive product grid: 4 columns on desktop, 2 columns on tablets, 2x2 grid on mobile.
+- Custom OmniStore branding and logo.
+
+### Week 2 – Shopping Cart & Live Search
+- Slide-in shopping cart drawer with `(+)` / `(-)` quantity controls, item removal, and empty-cart view.
+- Dynamic header cart badge count and cart totals computed with `reduce()`.
+- Controlled live search input with case-insensitive filtering, matching dropdown suggestions, and clear button.
+
+### Week 3 – Live API Data & React Router
+- Fetches 30 products dynamically from `https://dummyjson.com/products?limit=30` inside `useEffect([])`.
+- Loading spinner and error state with a **Retry Loading** button (`response.ok` checked before parsing).
+- Individual Product Detail page (`/product/:id`) using `useParams()` with image gallery, rating, stock count, brand, and Add to Cart.
+- Custom 404 Not Found page (`*`).
+
+### Week 4 – Global Cart Context, Persistence, Checkout & Deployment
+- **Global Cart Context (`CartContext.jsx`)**: Eliminates cart prop drilling using `CartProvider` and custom `useCart()` hook across `Header`, `ProductCard`, `ProductDetail`, `Cart`, and `CartItem`.
+- **`localStorage` Persistence**: Safely loads and saves cart state under `omnistore_cart`, surviving page refreshes and route navigation.
+- **Validated Checkout (`/checkout`)**: Controlled customer & delivery form with inline field validation (10-digit phone, valid email, 6-digit postal code, required address fields) and live order summary.
+- **Order Confirmation (`/order-confirmation`)**: Generates a unique order reference, displays customer & item summary, clears the global cart and `localStorage`, and safely persists the latest order in `sessionStorage` so page refreshes do not duplicate orders.
+- **Deployment Ready**: Includes `vercel.json` and `public/_redirects` for SPA routing fallbacks.
+
+---
+
+## 🧠 Architecture Explanations
+
+### Global Cart with `CartContext`
+`src/context/CartContext.jsx` creates `CartContext`, exports `CartProvider` (wrapping the app in `App.jsx`), and provides the `useCart()` hook. It exposes:
+- `cart`, `totalCartCount`, `totalPrice`, `isCartOpen`
+- `addToCart(product)` — increments `qty` if the item exists, otherwise appends `{ id, title, price, thumbnail, qty: 1 }`
+- `removeFromCart(productId)` — immutably removes an item via `filter()`
+- `updateQuantity(productId, quantity)` — immutably updates quantity and removes items if `quantity <= 0` (never allows negative quantities)
+- `clearCart()`, `openCart()`, `closeCart()`
+
+### `localStorage` Persistence
+On startup, `CartProvider` uses a lazy `useState(loadSavedCart)` initializer wrapped in `try / catch` to safely parse `omnistore_cart` from `window.localStorage` and validate each item before hydrating state. A `useEffect` hook watches `[cart]` and writes updated JSON to `localStorage` automatically.
+
+### Checkout & Form Validation
+`src/pages/Checkout.jsx` uses controlled inputs stored in `useState`. Submitting runs `validateForm()` to check:
+- Non-empty full name, street address, city, and state/province
+- Phone number matching `/^\d{10}$/` (10 digits)
+- Email matching `/^[^\s@]+@[^\s@]+\.[^\s@]+$/`
+- Postal code matching `/^\d{6}$/` (6 digits)
+
+Field errors clear immediately as the user edits the corresponding input, and empty carts display a return-to-shopping view.
 
 ---
 
@@ -51,70 +75,75 @@ It features a clean design, live product data fetched from the DummyJSON REST AP
 ```
 omnistore/
 ├── public/
-│   ├── favicon.svg          # Default SVG favicon
-│   ├── icons.svg            # SVG sprite definitions
-│   └── logo.png             # OmniStore brand logo image
+│   ├── _redirects           # Netlify SPA fallback rule
+│   ├── favicon.svg
+│   ├── icons.svg
+│   └── logo.png
 ├── src/
-│   ├── assets/              # Static local assets
 │   ├── components/
-│   │   ├── Cart.jsx         # Slide-in shopping cart drawer panel
-│   │   ├── CartItem.jsx     # Individual cart line item with quantity controls & subtotal
-│   │   ├── Header.jsx       # Header with live search autocomplete & cart count
-│   │   ├── ProductCard.jsx  # Reusable product card with View Details & Add to Cart
-│   │   └── ProductGrid.jsx  # Responsive grid with loading, error, and empty states
+│   │   ├── Cart.jsx         # Slide-in cart drawer connected to CartContext
+│   │   ├── CartItem.jsx     # Cart line item connected to CartContext
+│   │   ├── Header.jsx       # Sticky header with live search & global cart count
+│   │   ├── ProductCard.jsx  # Product card with Add to Cart & Details link
+│   │   └── ProductGrid.jsx  # Responsive product grid with loading/error states
+│   ├── context/
+│   │   └── CartContext.jsx  # Global cart state, localStorage sync & useCart hook
 │   ├── pages/
-│   │   ├── Home.jsx         # Homepage route component (/)
-│   │   ├── ProductDetail.jsx# Product detail page route (/product/:id)
-│   │   └── NotFound.jsx     # 404 Not Found route (*)
-│   ├── data/
-│   │   └── products.js      # Reference catalog dataset
-│   ├── App.jsx              # Parent root component with Router, state & API fetch
-│   ├── App.css              # Global styles, layout, responsive design & animations
-│   ├── index.css            # Base reset & font definitions
-│   └── main.jsx             # Application entry point
-├── index.html               # Main HTML document template
-├── package.json             # Dependencies and build scripts
-└── vite.config.js           # Vite configuration
+│   │   ├── Home.jsx         # Homepage (/)
+│   │   ├── ProductDetail.jsx# Product detail page (/product/:id)
+│   │   ├── Checkout.jsx     # Validated checkout page (/checkout)
+│   │   ├── OrderConfirmation.jsx # Order confirmation (/order-confirmation)
+│   │   └── NotFound.jsx     # 404 Not Found page (*)
+│   ├── App.jsx              # Root app with CartProvider & React Router routes
+│   ├── App.css              # Global & responsive styles
+│   ├── index.css            # Base reset
+│   └── main.jsx             # React entry point
+├── index.html
+├── package.json
+├── vercel.json              # Vercel SPA rewrite rule
+└── vite.config.js
 ```
 
 ---
 
-## 🏁 How to Run Locally
+## 🏁 Installation & Running Locally
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/saru59427-debug/omnistore.git
-   cd omnistore
-   ```
+```bash
+# 1. Clone the repository
+git clone https://github.com/saru59427-debug/omnistore.git
+cd omnistore
 
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
+# 2. Install dependencies
+npm install
 
-3. **Start the development server**:
-   ```bash
-   npm run dev
-   ```
+# 3. Start the development server
+npm run dev
 
-4. **Build for production**:
-   ```bash
-   npm run build
-   ```
+# 4. Build for production
+npm run build
+```
 
 ---
 
-## 📋 Week 3 Demonstration Checklist
+## 🌐 Deployment Instructions (Vercel or Netlify)
 
-- [x] **API Integration**: Fetches 30 products from `https://dummyjson.com/products?limit=30` using native `fetch()` in `useEffect([])`.
-- [x] **Loading State**: Displays loading message and spinner while fetching.
-- [x] **Error State & Retry**: Friendly error box with "Retry Loading" button checking `response.ok`.
-- [x] **React Router DOM**: Installed and configured routes for `/`, `/product/:id`, and `*`.
-- [x] **Product Detail Page**: Reads `:id` with `useParams()`, fetches `https://dummyjson.com/products/:id`, displays image gallery, rating, price, brand, description, and stock.
-- [x] **View Details Navigation**: Product cards navigate to `/product/:id` via `<Link>`.
-- [x] **Back to Products Button**: Navigation back to `/` using `useNavigate()`.
-- [x] **Invalid Product ID Handling**: Friendly error message with retry and return home buttons.
-- [x] **Custom 404 Page**: Professional Not Found page for unknown routes.
-- [x] **Cart Compatibility**: "Add to Cart" works identically from product cards and product detail pages.
-- [x] **Live Search**: Autocomplete and search grid work seamlessly with API product titles.
-- [x] **Zero Build/Lint Errors**: Passes `npm run lint` and `npm run build` cleanly.
+### Deploy on Vercel
+1. Push your code to GitHub.
+2. Go to [vercel.com](https://vercel.com/) and click **Add New → Project**.
+3. Import your `omnistore` repository (Framework Preset: **Vite**, Build Command: `npm run build`, Output Directory: `dist`).
+4. `vercel.json` is already configured to rewrite all routes to `/index.html` so direct links like `/checkout` or `/product/1` work on refresh.
+5. Click **Deploy**.
+
+### Deploy on Netlify
+1. Push your code to GitHub.
+2. Go to [app.netlify.com](https://app.netlify.com/) and select **Add new site → Import an existing project**.
+3. Set Build command to `npm run build` and Publish directory to `dist`.
+4. `public/_redirects` is already configured (`/* /index.html 200`) for client-side routing.
+5. Click **Deploy site**.
+
+---
+
+## 📸 Screenshots & Live Deployment
+
+- **Live Deployment URL**: *Pending deployment (follow the Vercel/Netlify steps above to publish and add your live URL here).*
+- **Screenshots**: *Add screenshots of the Homepage, Product Detail, Cart Drawer, Checkout, and Order Confirmation pages after running `npm run dev`.*

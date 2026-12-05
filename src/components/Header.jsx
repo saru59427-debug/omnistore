@@ -1,27 +1,25 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, Menu, X, ShoppingCart, ArrowUpRight } from 'lucide-react';
+import { useCart } from '../context/CartContext';
 
 /**
  * Header Component
  * Sticky top navigation containing brand logo, desktop nav links,
  * live search input with an instant matching products dropdown,
- * dynamic cart button, and responsive mobile navigation.
+ * dynamic cart button from CartContext, and responsive mobile navigation.
  *
  * @param {Object} props
  * @param {string} props.searchQuery - Controlled search input value
  * @param {Function} props.setSearchQuery - Callback to update search query state
- * @param {number} props.cartCount - Total quantity of items in cart
- * @param {Function} props.onOpenCart - Callback to open the cart panel drawer
  * @param {Array} props.products - Full catalog list for instant search suggestions
  */
 function Header({
   searchQuery = '',
   setSearchQuery,
-  cartCount = 0,
-  onOpenCart,
   products = []
 }) {
+  const { totalCartCount: cartCount, openCart } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [desktopDropdownOpen, setDesktopDropdownOpen] = useState(false);
   const [mobileDropdownOpen, setMobileDropdownOpen] = useState(false);
@@ -84,16 +82,12 @@ function Header({
   };
 
   const handleCartClick = () => {
-    if (onOpenCart) {
-      onOpenCart();
-    }
+    openCart();
   };
 
   const handleMobileCartClick = () => {
     closeMobileMenu();
-    if (onOpenCart) {
-      onOpenCart();
-    }
+    openCart();
   };
 
   // Select a product from the dropdown: navigates directly to product detail page

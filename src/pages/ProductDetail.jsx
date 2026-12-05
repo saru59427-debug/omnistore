@@ -11,24 +11,15 @@ import {
   ChevronLeft,
   ChevronRight
 } from 'lucide-react';
+import { useCart } from '../context/CartContext';
 
 /**
  * ProductDetail Page Component
  * Fetches and displays a single product from DummyJSON API
  * using the product ID from the URL via useParams().
- *
- * Features:
- * - Individual fetch: GET https://dummyjson.com/products/:id
- * - Loading and error states with retry
- * - Image gallery with thumbnails
- * - Price, rating, stock, brand, description
- * - Add to Cart using existing Week 2 cart functionality
- * - Back to Products navigation via useNavigate()
- *
- * @param {Object} props
- * @param {Function} props.onAddToCart - Callback to add product to global cart state
  */
-function ProductDetail({ onAddToCart }) {
+function ProductDetail() {
+  const { addToCart } = useCart();
   // useParams() reads the :id from /product/:id route
   const { id } = useParams();
   // useNavigate() provides programmatic navigation without full page reload
@@ -98,16 +89,14 @@ function ProductDetail({ onAddToCart }) {
       .finally(() => setLoading(false));
   };
 
-  // Add to cart handler — adapts DummyJSON fields to existing cart structure
+  // Add to cart handler — adapts DummyJSON fields to global CartContext
   const handleAddToCart = () => {
-    if (onAddToCart && product) {
-      onAddToCart({
+    if (product) {
+      addToCart({
         id: product.id,
-        name: product.title,
         title: product.title,
         price: product.price,
-        image: product.thumbnail,
-        category: product.category
+        thumbnail: product.thumbnail
       });
       setJustAdded(true);
       setTimeout(() => setJustAdded(false), 1200);

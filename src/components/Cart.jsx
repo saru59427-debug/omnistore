@@ -1,42 +1,36 @@
+import { useNavigate } from 'react-router-dom';
 import { ShoppingBag, X, ArrowRight } from 'lucide-react';
+import { useCart } from '../context/CartContext';
 import CartItem from './CartItem';
 
 /**
  * Cart Component (Drawer / Side Panel)
- * Renders a slide-in shopping cart panel from the right with
- * item list, total calculation via Array.prototype.reduce(),
- * quantity controls, and empty-cart state.
- *
- * @param {Object} props
- * @param {boolean} props.isOpen - Whether the cart drawer is open
- * @param {Function} props.onClose - Callback to close the cart drawer
- * @param {Array} props.cart - Array of cart item objects
- * @param {Function} props.onIncreaseQty - Callback to increase quantity
- * @param {Function} props.onDecreaseQty - Callback to decrease quantity
- * @param {Function} props.onRemoveItem - Callback to remove item from cart
+ * Renders a slide-in shopping cart panel from the right reading
+ * global cart state, totals, and drawer controls from CartContext.
  */
-function Cart({
-  isOpen,
-  onClose,
-  cart = [],
-  onIncreaseQty,
-  onDecreaseQty,
-  onRemoveItem
-}) {
-  // Calculate total price using Array.prototype.reduce()
-  const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-
-  // Calculate total item quantity using Array.prototype.reduce()
-  const totalItemCount = cart.reduce((total, item) => total + item.qty, 0);
+function Cart() {
+  const navigate = useNavigate();
+  const {
+    cart,
+    isCartOpen,
+    closeCart,
+    totalPrice,
+    totalCartCount
+  } = useCart();
 
   // Format currency in Indian Rupees (INR)
   const formatPrice = (amount) =>
     Number(amount).toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
 
-  if (!isOpen) return null;
+  const handleProceedToCheckout = () => {
+    closeCart();
+    navigate('/checkout');
+  };
+
+  if (!isCartOpen) return null;
 
   return (
-    <div className="cart-drawer-overlay" onClick={onClose} aria-modal="true" role="dialog">
+    <div className="cart-drawer-overlay" onClick={closeCart} aria-modal="true" role="dialog">
       <div
         className="cart-drawer-panel"
         onClick={(e) => e.stopPropagation()}
@@ -47,14 +41,14 @@ function Cart({
             <ShoppingBag size={22} className="cart-title-icon" />
             <h3 className="cart-drawer-title">Shopping Cart</h3>
             <span className="cart-drawer-count-badge">
-              {totalItemCount} {totalItemCount === 1 ? 'item' : 'items'}
+              {totalCartCount} {totalCartCount === 1 ? 'item' : 'items'}
             </span>
           </div>
 
           <button
             type="button"
             className="cart-close-btn"
-            onClick={onClose}
+            onClick={closeCart}
             aria-label="Close shopping cart"
             title="Close cart"
           >
@@ -72,12 +66,12 @@ function Cart({
               </div>
               <h4 className="cart-empty-title">Your cart is empty</h4>
               <p className="cart-empty-text">
-                Looks like you haven't added anything to your cart yet. Explore our products and discover great everyday deals!
+                Looks like you haven&rsquo;t added anything to your cart yet. Explore our products and discover great everyday deals!
               </p>
               <button
                 type="button"
                 className="btn btn-primary cart-continue-btn"
-                onClick={onClose}
+                onClick={closeCart}
               >
                 <span>Continue Shopping</span>
                 <ArrowRight size={16} />
@@ -87,13 +81,7 @@ function Cart({
             /* Cart Items List rendered via Array.prototype.map() */
             <div className="cart-items-list">
               {cart.map((item) => (
-                <CartItem
-                  key={item.id}
-                  item={item}
-                  onIncrease={onIncreaseQty}
-                  onDecrease={onDecreaseQty}
-                  onRemove={onRemoveItem}
-                />
+                <CartItem key={item.id} item={item} />
               ))}
             </div>
           )}
@@ -105,7 +93,7 @@ function Cart({
             <div className="cart-summary-breakdown">
               <div className="summary-row">
                 <span className="summary-label">Total Items</span>
-                <span className="summary-value">{totalItemCount}</span>
+                <span className="summary-value">{totalCartCount}</span>
               </div>
               <div className="summary-row total-row">
                 <span className="summary-label">Total Amount</span>
@@ -117,9 +105,7 @@ function Cart({
               <button
                 type="button"
                 className="btn btn-primary cart-checkout-btn"
-                onClick={() => {
-                  alert(`Order summary: ${totalItemCount} items amounting to ${formatPrice(totalPrice)}. Checkout will be available in future updates!`);
-                }}
+                onClick={handleProceedToCheckout}
               >
                 <span>Proceed to Checkout</span>
                 <ArrowRight size={18} />
@@ -128,7 +114,7 @@ function Cart({
               <button
                 type="button"
                 className="btn btn-secondary cart-continue-shopping-btn"
-                onClick={onClose}
+                onClick={closeCart}
               >
                 Continue Shopping
               </button>
