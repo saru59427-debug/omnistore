@@ -75,7 +75,7 @@ function OrderConfirmation() {
 
         <h1 className="confirmation-heading">Order Confirmed!</h1>
         <p className="confirmation-lead">
-          Thank you, <strong>{order.customer?.fullName || 'Customer'}</strong>! Your practice order
+          Thank you, <strong>{order.customer?.fullName || 'Customer'}</strong>! Your order
           has been recorded successfully.
         </p>
 
@@ -84,10 +84,6 @@ function OrderConfirmation() {
           <span>Order Reference:</span>
           <strong className="confirmation-ref-code">{order.orderRef}</strong>
         </div>
-
-        <p className="confirmation-practice-note">
-          Note: This is a practice checkout for demonstration purposes. No real payment was processed.
-        </p>
 
         {/* Customer & Delivery Summary */}
         {order.customer && (

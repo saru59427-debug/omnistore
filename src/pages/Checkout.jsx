@@ -5,7 +5,6 @@ import {
   ShoppingBag,
   User,
   MapPin,
-  ShieldCheck,
   CheckCircle2,
   AlertCircle
 } from 'lucide-react';
@@ -183,7 +182,7 @@ function Checkout() {
           </Link>
           <h1 className="checkout-title">Checkout</h1>
           <p className="checkout-subtitle">
-            Complete your customer and delivery details to place your practice order.
+            Complete your customer and delivery details to place your order.
           </p>
         </div>
 
@@ -381,15 +380,6 @@ function Checkout() {
                 </div>
               </div>
             </section>
-
-            {/* Practice Notice */}
-            <div className="checkout-practice-notice">
-              <ShieldCheck size={18} className="notice-icon" />
-              <p>
-                <strong>Practice Checkout:</strong> This is a frontend internship demonstration.
-                No real payment is processed and no card or banking details are requested.
-              </p>
-            </div>
 
             <button type="submit" className="btn btn-primary place-order-btn">
               <CheckCircle2 size={18} />
